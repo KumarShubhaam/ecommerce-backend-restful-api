@@ -1,0 +1,24 @@
+{
+  "name": "ecommerce-backend-restful-api",
+  "version": "1.0.0",
+  "description": "restful backend for ecommerce api",
+  "homepage": "https://github.com/KumarShubhaam/ecommerce-backend-restful-api#readme",
+  "bugs": {
+    "url": "https://github.com/KumarShubhaam/ecommerce-backend-restful-api/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KumarShubhaam/ecommerce-backend-restful-api.git"
+  },
+  "license": "ISC",
+  "author": "Shubham Kumar",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "workspaces": [
+    "apps/*",
+    "libs"
+  ]
+}
