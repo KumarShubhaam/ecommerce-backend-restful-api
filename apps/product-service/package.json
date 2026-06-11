@@ -1,0 +1,23 @@
+{
+  "name": "product-service",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.products.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "tsx watch src/index.products.ts",
+    "build": "tsc",
+    "start": "dist/index.products.js"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/mongoose": "^5.11.96"
+  },
+  "dependencies": {
+    "@myapp/libs": "*",
+    "mongoose": "^9.7.0"
+  }
+}
