@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import ProductRepository from "./repository.products.js";
+import { querySchema } from "./utils.products.js";
 
 
 export default class ProductController {
@@ -11,16 +12,17 @@ export default class ProductController {
   async getProducts(req: Request, res: Response, next: NextFunction) {
     try {
       const { query } = req;
-      // limiting result
-      let page = Number(query.page) || 1;
-      let limit = Number(query.limit) || 10;
+
+      let queryResult = querySchema.safeParse(query);
+      if(!queryResult.success){
+        return res.status(403).send({error: 'Error in query string.'})
+      }
+      
+      let { page, limit, ...filter } = queryResult.data;
+
       let skip = (page - 1) * limit;
 
-      if (!query) {
-        let result = await this.repository.findProducts({}, skip, limit);
-        return res.status(200).send({ products: result });
-      }
-      let result = await this.repository.findProducts(filterQuery(query), skip, limit);
+      let result = await this.repository.findProducts(filter, skip, limit);
       return res.status(200).send({ products: result });
     } catch (error) {
       console.log('Error occured in controller getProducts', error);
@@ -59,8 +61,6 @@ export default class ProductController {
       return res.status(401).send({msg: 'Could not create user'});
     }
   }
-
-
 }
 
 

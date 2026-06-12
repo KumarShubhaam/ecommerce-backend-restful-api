@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@myapp/libs": "*",
-    "mongoose": "^9.7.0"
+    "mongoose": "^9.7.0",
+    "zod": "^4.4.3"
   }
 }
