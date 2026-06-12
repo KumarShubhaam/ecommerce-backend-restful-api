@@ -11,11 +11,16 @@ export default class ProductController {
   async getProducts(req: Request, res: Response, next: NextFunction) {
     try {
       const { query } = req;
+      // limiting result
+      let page = Number(query.page) || 1;
+      let limit = Number(query.limit) || 10;
+      let skip = (page - 1) * limit;
+
       if (!query) {
-        let result = await this.repository.findProducts({});
+        let result = await this.repository.findProducts({}, skip, limit);
         return res.status(200).send({ products: result });
       }
-      let result = await this.repository.findProducts(filterQuery(query));
+      let result = await this.repository.findProducts(filterQuery(query), skip, limit);
       return res.status(200).send({ products: result });
     } catch (error) {
       console.log('Error occured in controller getProducts', error);

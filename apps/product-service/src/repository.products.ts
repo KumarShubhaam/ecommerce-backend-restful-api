@@ -31,9 +31,9 @@ export default class ProductRepository{
     }
   }
 
-  async findProducts(filter: object){
+  async findProducts(filter: object, skip: number, limit: number){
     try {
-      let products = await this.model.find(filter);
+      let products = await this.model.find(filter).sort({createAt: -1}).skip(skip).limit(limit);
       return products;
     } catch (error) {
       console.log('Error occured with findProducts', error);
