@@ -21,6 +21,7 @@
   "type": "module",
   "dependencies": {
     "fs": "^0.0.1-security",
+    "jsonwebtoken": "^9.0.3",
     "yaml": "^2.9.0"
   }
 }

@@ -3,18 +3,16 @@
   context: ["/users"]
   url: "http://10.156.14.235"
   port: 4001
+  auth: false
 
 - name: "product-service"
   context: ["/products"]
   url: "http://10.156.14.235"
   port: 4002
+  auth: false
 
 - name: "cart-service"
   context: ["/cart"]
   url: "http://10.156.14.235"
   port: 4003
-
-- name: "auth-service"
-  context: ["/signin", "/signup"]
-  url: "http://10.156.14.235"
-  port: 4004
+  auth: true
