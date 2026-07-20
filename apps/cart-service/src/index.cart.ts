@@ -19,3 +19,7 @@ app.post('/cart/:userId', (req: Request, res: Response, next: NextFunction) => c
 
 app.delete('/cart/:userId', (req: Request, res: Response, next: NextFunction) => controller.deleteItemFromCart(req, res, next));
 
+
+app.use((req, res, next) => {
+  return res.status(404).send({msg: 'Wrong Url for cart service'})
+})
