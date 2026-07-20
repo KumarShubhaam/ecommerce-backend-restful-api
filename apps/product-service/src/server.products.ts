@@ -9,7 +9,6 @@ const PORT = config.port
 
 
 app.listen(PORT, () => {
-  console.log(config);
   console.log('product-service is running on port', PORT);
   connectToMongoDB();
 })
