@@ -1,5 +1,6 @@
 import { type NextFunction, type Response, type Request } from 'express';
 import jwt from 'jsonwebtoken';
+import dotenv from 'dotenv';
 import UserRepository from './repository.user.js';
 import { encryptPlainText, isWeakPassword, validateEmail, validateMobileNumber } from './utils.user.js';
 
@@ -114,7 +115,13 @@ export default class UserController {
         gender: user.gender,
         username: user.username
       }
-      const token = jwt.sign(payload, 'secretkey34234', { expiresIn: '1h' });
+      dotenv.config();
+      const secret = process.env.JWT_SECRET;
+      if(secret === undefined){
+        console.log('Could not find JWT_SECRET from ENVIORNMENT variables.')
+        return res.status(500).send({msg: 'USER-SERVICE issue, try after sometime.'})
+      }
+      const token = jwt.sign(payload, secret, { expiresIn: '1h' });
       res.cookie('token', token, { httpOnly: true, maxAge: 1000*60*60, secure: false });
       return res.status(200).send({ msg: 'Login successful', username: user.username })
     } catch (error) {

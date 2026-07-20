@@ -7,7 +7,7 @@ import UserController from './controller.user.js';
 
 const userController = new UserController();
 
-app.use(express.json())
+app.use(express.json());
 
 app.get('/', (req, res) => {
   return res.status(200).send({msg: 'Welcome to user-service'})
