@@ -63,10 +63,11 @@ A production-style **microservices backend** for an e-commerce platform, built w
 ### Request Lifecycle
 
 1. **Client** sends a request to the API Gateway at `/api/v1/<service-path>`.
-2. **Service Discovery middleware** matches the request path against the YAML service registry and attaches the target service config to the request.
-3. **Authentication middleware** checks if the target service requires JWT authentication. If so, it extracts and verifies the token from an httpOnly cookie.
-4. **Request Forwarding** — the gateway constructs the upstream URL, forwards the request via `fetch()` with a 10-second `AbortController` timeout, and streams the response (including `Set-Cookie` headers) back to the client.
-5. **Error Handling** maps upstream failures to appropriate HTTP status codes (401, 403, 404, 504, 500) with descriptive messages.
+2. **Rate Limiter middleware** checks the client's IP against an in-memory request counter. If the IP has exceeded the allowed number of requests within the current time window, the request is rejected with `429 Too Many Requests`.
+3. **Service Discovery middleware** matches the request path against the YAML service registry and attaches the target service config to the request.
+4. **Authentication middleware** checks if the target service requires JWT authentication. If so, it extracts and verifies the token from an httpOnly cookie.
+5. **Request Forwarding** — the gateway constructs the upstream URL, forwards the request via `fetch()` with a 10-second `AbortController` timeout, and streams the response (including `Set-Cookie` headers) back to the client.
+6. **Error Handling** maps upstream failures to appropriate HTTP status codes (401, 403, 404, 504, 500) with descriptive messages.
 
 ---
 
@@ -94,6 +95,7 @@ A production-style **microservices backend** for an e-commerce platform, built w
 | **Password Strength Enforcement** | Requires uppercase, lowercase, digit, and special character (`*@!#$%`), minimum 6 characters |
 | **Field Projection** | Password field is excluded (`select('-password')`) from all public user queries |
 | **Schema-Level Sanitization** | Mongoose schemas enforce `lowercase` and `trim` on user-input fields, preventing case-sensitivity issues |
+| **Rate Limiting** | Custom in-memory IP-based rate limiter on the gateway — limits requests per IP within a sliding time window, returning `429 Too Many Requests` to prevent abuse and protect upstream services |
 | **Request Timeout** | 10-second `AbortController` timeout on upstream requests prevents hanging connections |
 | **Error Message Isolation** | Generic error messages returned to clients — internal details are never leaked |
 
@@ -197,12 +199,13 @@ The gateway is the only service exposed to clients. It handles:
 - **Conditional JWT Authentication** — only services with `auth: true` in the YAML config require a valid token. The cart service requires authentication; user and product services do not.
 - **Request Forwarding** — constructs the full upstream URL (including query parameters), forwards the request via the Fetch API, and relays the response back to the client. `Set-Cookie` headers from upstream services are passed through transparently.
 - **Timeout Enforcement** — every upstream request has a 10-second timeout via `AbortController`. Timed-out requests return `504 Gateway Timeout`.
+- **Rate Limiting** — a custom in-memory rate limiter tracks request counts per client IP. Clients exceeding the threshold within the time window receive a `429 Too Many Requests` response. The counter resets automatically at the end of each window.
 - **Error Propagation** — upstream HTTP errors (401, 403, 404, 500) are caught and mapped to client-friendly error responses.
 
 **Middleware Chain:**
 
 ```
-/api/v1/* → serviceDiscovery → authenticateRequest → forwardRequest
+rateLimiter → /api/v1/* → serviceDiscovery → authenticateRequest → forwardRequest
 ```
 
 ### User Service

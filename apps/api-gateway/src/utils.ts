@@ -24,6 +24,31 @@ export function constructQueryParamString(query: ParsedQs): string {
 }
 
 
+// RATE LIMITER
+export function createRateLimiter(){
+  const noOfRequestInTimeFrame = 50;
+  const timeFrame = 1000 * 60 // milliseconds
+  let clients = new Map<string, number>();
+
+  setInterval(() => {
+    clients.clear();
+  }, timeFrame);
+
+
+  return (req: Request, res: Response, next: NextFunction) => {
+    const ip = req.ip ?? 'unkown';
+    const reqCount = clients.get(ip) ?? 0;
+
+    if(reqCount >= noOfRequestInTimeFrame){
+      return res.status(429).send({msg: 'Server overload please try after some time!!'});
+    }
+
+    clients.set(ip, reqCount+1);
+    return next();
+  }
+}
+
+
 
 // --- MIDDLEWARES ---
 

@@ -3,7 +3,7 @@ import { type Request } from '@myapp/libs';
 import cookieParser from 'cookie-parser';
 import dotenv from 'dotenv';
 
-import { constructQueryParamString, serviceDiscovery, authenticateRequest } from './utils.js';
+import { constructQueryParamString, serviceDiscovery, authenticateRequest, createRateLimiter } from './utils.js';
 
 dotenv.config();
 
@@ -13,6 +13,7 @@ const app = express();
 app.use(express.json())
 app.use(cookieParser())
 
+app.use(createRateLimiter());
 
 app.use('/api/v1', serviceDiscovery, authenticateRequest, async (req: Request, res: Response) => {
 
